@@ -53,7 +53,22 @@ def main(root: Path, upstream: str) -> None:
     )
     src = replace_one(src, '            budget: 3 << 30,', '            budget: if cfg!(target_os = "ios") { 128 << 20 } else { 3 << 30 },')
     src = replace_one(src, 'const MAX_GPU_RENDERS: usize = 2;', 'const MAX_GPU_RENDERS: usize = if cfg!(target_os = "ios") { 1 } else { 2 };')
-    src = replace_one(src, '                    .num_threads(width)\n', '                    .num_threads(width)\n                    .stack_size(if cfg!(target_os = "ios") { 8 << 20 } else { 2 << 20 })\n')
+    src = replace_one(
+        src,
+        '''                rayon::ThreadPoolBuilder::new()
+                    .num_threads(width)
+                    .thread_name(move |_| format!("ec-preview-{i}"))
+                    .panic_handler(|_| log::error!("a frame render panicked; that frame was skipped"))
+                    .build()
+                    .ok()''',
+        '''                let builder = rayon::ThreadPoolBuilder::new()
+                    .num_threads(width)
+                    .thread_name(move |_| format!("ec-preview-{i}"))
+                    .panic_handler(|_| log::error!("a frame render panicked; that frame was skipped"));
+                #[cfg(target_os = "ios")]
+                let builder = builder.stack_size(8 << 20);
+                builder.build().ok()''',
+    )
     src = replace_one(
         src,
         '''            pool: rayon::ThreadPoolBuilder::new()
@@ -154,5 +169,5 @@ def main(root: Path, upstream: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("usage: reconcile_v023_frames.py <root> <upstream>")
+        raise SystemExit("usage: reconcile_v025_frames.py <root> <upstream>")
     main(Path(sys.argv[1]), sys.argv[2])
