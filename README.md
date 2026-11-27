@@ -1,3 +1,11 @@
+# EffectCraft for iPad — 0.25.1 Build 35 (candidate)
+
+Build 35 targets the genuine upstream v0.25.1 commit `f5ce0dc56803a47ea9e483f400ab1c24426caa50` from the complete native Build 34 (0.23.0). The bundle identifier is unchanged. The native files/export bridge, cursor calibration, trackpad scroll and drag, fonts, audio, recovery and 2 GiB preview limit are retained in the source integration; all must pass the existing CI gates. The upstream memory accountant is kept; iPad frame and disk write queue limits are reapplied. Do not install a candidate until CI publishes the unsigned ARM64 IPA. Real iPad export and input still require device verification.
+
+[Build 34 fallback](https://github.com/TimuraYakupov/-effectcraft-ipad-native/releases/tag/ipad-v023-build-34).
+
+## Historical notes
+
 # EffectCraft for iPad — build 20
 
 A native ARM64 iPad editor built from upstream EffectCraft 0.17.0 (`362474a843ddb67555d4c2d19ad6a590388aad0e`), with\nthe previously validated build 19 iPad overlay three-way merged. Rust/egui runs over Metal without a
