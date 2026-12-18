@@ -144,3 +144,8 @@ Builds the authentic upstream v0.18.0 tag (`c3600f9b59b109da97871a43a6898683a016
 ## iPad Build 24 — macOS physical keyboard shortcuts
 
 The native iPad app now uses the macOS modifier scheme for its *physical* keyboard: ⌘ Command, ⌥ Option, ⇧ Shift, and ⌃ Control remain distinct, including Ctrl+Cmd combinations. Menus show Mac key glyphs. The existing UIKit HID keyboard forwarding and Russian layout-independent shortcuts remain intact. iPadOS-reserved system shortcuts cannot be captured by the app. No on-screen keyboard is added. Includes Build 23 pointer hit-test correction.
+
+
+### Native iPad 0.26.0 Build 36 candidate
+
+Reconstructs the CI-passing 0.25.1 Build 35 port, merges pinned official v0.26.0 (`c9339144c4ed1c5fc58292273b1c2c81c6116b58`), restores the complete upstream frame scheduler and disk cache with iPad bounds, and validates native input, shared cache preferences and render destination hooks. All previous regression tests and unsigned IPA publication gates are retained. The candidate must pass CI and physical iPad testing; script file dialogs remain unsupported by the native host.
