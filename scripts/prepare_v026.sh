@@ -18,6 +18,33 @@ fi
 # changed GPU retirement, preview and profile management.
 python3 scripts/reconcile_v026_disk_cache.py effectcraft "${UPSTREAM_026}"
 python3 scripts/reconcile_v026_frames.py effectcraft "${UPSTREAM_026}"
+# v0.26's craft-ui runtime must be installed before the first egui pass.
+# Follow the upstream headless harness pattern; UIKit owns the iPad window.
+python3 - <<'PY'
+from pathlib import Path
+root = Path("effectcraft/apps/effectcraft-ios/src")
+def replace_once(path, old, new):
+    file = root / path
+    source = file.read_text()
+    assert source.count(old) == 1, f"Unexpected native runtime integration site: {path}"
+    file.write_text(source.replace(old, new, 1))
+for path in ("media_drag_tests.rs", "bridge.rs"):
+    replace_once(path,
+        "Harness::builder().with_size(vec2(1600.0, 1000.0)).build_eframe(",
+        "Harness::builder().with_size(vec2(1600.0, 1000.0))"
+        ".with_context_setup(effectcraft_ui_egui::framework::install_headless).build_eframe(")
+replace_once("main.rs",
+    "Box::new(|cc| {",
+    "Box::new(|cc| {\n"
+    "            // UIKit owns the window; install the runtime without desktop window management.\n"
+    "            effectcraft_ui_egui::framework::install_headless(&cc.egui_ctx);")
+# The original positive and mutation tests retain all their assertions.
+test = (root / "media_drag_tests.rs").read_text()
+for expected in ("drop must add one layer at", "outside/cancelled drag must not add a layer",
+                 "drop must remain one undoable editor command", "release must reproduce disappearing iPad hover"):
+    assert expected in test, f"Lost regression assertion: {expected}"
+print("Installed v0.26 UI runtime in UIKit host and both native eframe test harnesses")
+PY
 python3 - <<'PY'
 from pathlib import Path
 import re, subprocess, tomllib
